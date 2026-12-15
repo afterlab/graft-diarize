@@ -1,0 +1,107 @@
+{
+  "format": "graft.graph",
+  "version": 1,
+  "id": "0193c7a0-5f10-7a40-9b21-6e0a3c1e0d31",
+  "meta": {
+    "title": "Whisper + pyannote: subtitles with speaker names",
+    "description": "input/interview.wav (bring a recording with two or more voices) is transcribed by Whisper with segment timestamps; the pyannote pipeline finds who speaks when and labels each cue; Save subtitles writes an SRT with \"Speaker 1: ...\" lines.",
+    "tags": [
+      "audio",
+      "speech",
+      "diarization",
+      "subtitles",
+      "example"
+    ]
+  },
+  "requires": {
+    "plugins": {
+      "graft.media": "^0.1",
+      "graft.tts": "^0.1",
+      "graftext.diarize": "^0.1"
+    }
+  },
+  "nodes": {
+    "n_audio": {
+      "type": "graft.media@1.0/LoadAudioClip",
+      "inputs": {
+        "file": {
+          "value": {
+            "path": "input/interview.wav"
+          }
+        },
+        "start": {
+          "value": 0
+        },
+        "duration": {
+          "value": 0
+        },
+        "sample_rate": {
+          "value": 0
+        }
+      }
+    },
+    "n_stt": {
+      "type": "graft.tts@1.0/WhisperTranscribe",
+      "inputs": {
+        "model": {
+          "value": {
+            "name": "*",
+            "kind": "stt",
+            "arch": "whisper_stt"
+          }
+        },
+        "audio": {
+          "from": "n_audio:audio"
+        },
+        "language": {
+          "value": "auto"
+        },
+        "timestamps": {
+          "value": "segment"
+        }
+      }
+    },
+    "n_who": {
+      "type": "graftext.diarize@1.0/DiarizeSpeakers",
+      "inputs": {
+        "audio": {
+          "from": "n_audio:audio"
+        },
+        "pipeline": {
+          "value": {
+            "path": "diarization/speaker-diarization-community-1/config.yaml"
+          }
+        },
+        "speakers": {
+          "value": 0
+        },
+        "overlaps": {
+          "value": false
+        },
+        "label_prefix": {
+          "value": "Speaker "
+        },
+        "cues": {
+          "from": "n_stt:cues"
+        },
+        "label_text": {
+          "value": true
+        }
+      }
+    },
+    "n_srt": {
+      "type": "graft.media@1.0/SaveSubtitles",
+      "inputs": {
+        "cues": {
+          "from": "n_who:cues"
+        },
+        "filename_prefix": {
+          "value": "diarized/interview"
+        },
+        "format": {
+          "value": "srt"
+        }
+      }
+    }
+  }
+}
