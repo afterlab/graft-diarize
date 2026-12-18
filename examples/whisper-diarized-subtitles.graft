@@ -4,7 +4,7 @@
   "id": "0193c7a0-5f10-7a40-9b21-6e0a3c1e0d31",
   "meta": {
     "title": "Whisper + pyannote: subtitles with speaker names",
-    "description": "input/interview.wav (bring a recording with two or more voices) is transcribed by Whisper with segment timestamps; the pyannote pipeline finds who speaks when and labels each cue; Save subtitles writes an SRT with \"Speaker 1: ...\" lines.",
+    "description": "input/interview.wav (a made-up interview of two voices, af_heart and bm_george of Kokoro-82M, shipped beside the example) is transcribed by Whisper with segment timestamps; the pyannote pipeline finds who speaks when and labels each cue; Save subtitles writes an SRT with \"Speaker 1: ...\" lines.",
     "tags": [
       "audio",
       "speech",
@@ -47,7 +47,8 @@
           "value": {
             "name": "*",
             "kind": "stt",
-            "arch": "whisper_stt"
+            "arch": "whisper_stt",
+            "folder": true
           }
         },
         "audio": {

@@ -9,3 +9,6 @@ CC-BY-4.0 applies to your use of community-1.
 
 pyannote.audio 4 collects anonymous usage metrics by default; this plugin switches them off (PYANNOTE_METRICS_ENABLED=false)
 before pyannote.audio is imported, and loads pipelines offline.
+
+The example recording examples/input/interview.wav is synthetic speech made with Kokoro-82M (Apache-2.0); the voices do not
+belong to anyone.

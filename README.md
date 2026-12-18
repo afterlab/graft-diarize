@@ -12,21 +12,27 @@ Read [NOTICE](NOTICE).
 ## Install
 
 ```sh
-graft plugin add --yes <path-or-git-source-of-this-repository>
+graft plugin add https://github.com/afterlab/graft-diarize
 graft env sync graftext.diarize
 ```
 
-The plugin has its own Python environment (`environment.group = "pyannote"`, torch 2.11 and torchaudio 2.11), about
-3 GB with CUDA. Audio and lists pass between it and the built-in packs like between any two nodes.
+`graft plugin add` shows the repository and the commit before it installs. The plugin has its own Python environment
+(`environment.group = "pyannote"`, torch 2.11 and torchaudio 2.11), about 3 GB with CUDA. Audio and lists pass between it
+and the built-in packs like between any two nodes.
 
-## Weights
+## Weights (a manual, gated download)
 
-Accept the terms of `pyannote/speaker-diarization-community-1` (CC-BY-4.0) or `pyannote/speaker-diarization-3.1` (MIT,
-which also needs `pyannote/segmentation-3.0` and `pyannote/wespeaker-voxceleb-resnet34-LM`) on Hugging Face and download
-the whole repository into a folder, for example `diarization/speaker-diarization-community-1/`. The node takes that
-folder's `config.yaml`; the sub-folders (`segmentation/`, `embedding/`, `plda/`) are read from beside it. Loading is
-offline (no Hugging Face access, no token), and pyannote's usage metrics are switched off. For 3.1, edit its config.yaml
-so the segmentation and embedding entries point at the local folders of the two models.
+Graft cannot download these for you: the pipeline is gated on Hugging Face and only you can accept its terms.
+
+1. Sign in at https://huggingface.co/pyannote/speaker-diarization-community-1 (CC-BY-4.0, free) and accept the conditions.
+2. Download the whole repository into a folder Graft scans, for example `diarization/speaker-diarization-community-1/`
+   (about 30 MB: `config.yaml`, `segmentation/`, `embedding/`, `plda/`), with a Hugging Face access token that has read
+   access: `hf download pyannote/speaker-diarization-community-1 --local-dir diarization/speaker-diarization-community-1`.
+
+The node takes that folder's `config.yaml`; the sub-folders are read from beside it. Loading is offline (no Hugging Face
+access, no token), and pyannote's usage metrics are switched off. `pyannote/speaker-diarization-3.1` (MIT, which also needs
+`pyannote/segmentation-3.0` and `pyannote/wespeaker-voxceleb-resnet34-LM`) works too: edit its config.yaml so the
+segmentation and embedding entries point at the local folders of the two models.
 
 ## Node
 
@@ -46,5 +52,15 @@ cues with a `speaker` field, ready for Save subtitles) and `speaker_count`.
 
 ## Example
 
-`examples/whisper-diarized-subtitles.graft`: Load audio clip, Whisper speech to text (segment timestamps), Speaker
-diarization labels each cue, Save subtitles writes an SRT with the speaker before each line.
+`examples/whisper-diarized-subtitles.graft`: Load audio clip, Whisper speech to text (segment timestamps; needs Graft's
+Whisper large-v3-turbo files), Speaker diarization labels each cue, Save subtitles writes an SRT with the speaker before
+each line.
+
+`examples/input/interview.wav` is its input: a 43 s made-up interview of two voices (Kokoro-82M, Apache-2.0, voices
+`af_heart` and `bm_george`; no real person), 16 kHz mono, made with Graft's Kokoro speak node on the CPU from these
+seven lines, spoken in turn, the first by `af_heart`: "Welcome back to the show. Today I am talking with an engineer who
+builds tools for artists." / "Thank you for having me. I work on a program that runs image and video models on your own
+computer." / "That sounds complicated. Why would someone choose to run everything locally?" / "Mostly privacy and
+control. Your files stay on your machine, and you can inspect every step." / "And what do you say to people who have never
+used a node graph before?" / "Start with a template, change one thing, and watch what happens. It is the quickest way to
+learn." / "That is great advice. Thank you for joining us."
