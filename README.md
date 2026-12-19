@@ -34,6 +34,11 @@ access, no token), and pyannote's usage metrics are switched off. `pyannote/spea
 `pyannote/segmentation-3.0` and `pyannote/wespeaker-voxceleb-resnet34-LM`) works too: edit its config.yaml so the
 segmentation and embedding entries point at the local folders of the two models.
 
+## Tests
+
+`python -m unittest discover -s tests`, run with the plugin's Python environment (`graft env status` shows its interpreter).
+They cover the helpers and need no weights.
+
 ## Node
 
 | Input | Meaning |
@@ -51,6 +56,19 @@ Outputs: `turns` (JSON `[{start, end, speaker}]`), `turn_starts`, `turn_ends`, `
 cues with a `speaker` field, ready for Save subtitles) and `speaker_count`.
 
 ## Example
+
+Run it from the repository folder after the install and the weights above, with the pipeline folder beside it
+(`diarization/speaker-diarization-community-1/config.yaml` is read relative to the folder you run from; in the app, pick the
+file in the node instead):
+
+```sh
+graft run examples/whisper-diarized-subtitles.graft
+# or with the pipeline anywhere on disk:
+graft run examples/whisper-diarized-subtitles.graft --set 'n_who:pipeline={"path":"/path/to/config.yaml"}'
+```
+
+The SRT is saved in Graft's outputs folder under `diarized/`. The two voices come out as `Speaker 1` (first line, then
+every second line) and `Speaker 2`.
 
 `examples/whisper-diarized-subtitles.graft`: Load audio clip, Whisper speech to text (segment timestamps; needs Graft's
 Whisper large-v3-turbo files), Speaker diarization labels each cue, Save subtitles writes an SRT with the speaker before
