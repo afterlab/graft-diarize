@@ -31,13 +31,22 @@ class PipelineModule(torch.nn.Module):
 def _networks(obj: Any, depth: int = 0, seen: set[int] | None = None) -> list[torch.nn.Module]:
     seen = set() if seen is None else seen
     found: list[torch.nn.Module] = []
-    for value in vars(obj).values() if hasattr(obj, "__dict__") else []:
+    if isinstance(obj, dict):
+        values = list(obj.values())
+    elif isinstance(obj, (list, tuple)):
+        values = list(obj)
+    else:
+        values = list(vars(obj).values()) if hasattr(obj, "__dict__") else []
+    for value in values:
         if id(value) in seen:
             continue
         seen.add(id(value))
         if isinstance(value, torch.nn.Module):
             found.append(value)
-        elif depth < 2 and hasattr(value, "__dict__") and not isinstance(value, (str, bytes, Path)):
+        elif depth < 3 and isinstance(value, (dict, list, tuple)):
+            # pyannote.audio 4 keeps its inferences (segmentation, embedding) in a dict on the pipeline.
+            found += _networks(value, depth + 1, seen)
+        elif depth < 3 and hasattr(value, "__dict__") and not isinstance(value, (str, bytes, Path)):
             found += _networks(value, depth + 1, seen)
     return found
 
